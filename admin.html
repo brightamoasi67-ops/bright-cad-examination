@@ -207,7 +207,7 @@ const {data}=await db.auth.getSession();
 
 if(data.session){
 
-if(data.session.user.id==="3bc2a5d7-1369-401a-ad8e-a01f35be6a35"){
+if(data.session.user.id==="d1375afe-11a0-48bf-a97f-38ae314c2d56"){
 showDashboard(data.session.user);
 }else{
 await db.auth.signOut();
