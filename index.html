@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bright CAD Examinations | JHS 1–3</title>
+
+<style>
+:root{
+  --navy:#123b7a;
+  --blue:#1d5bbf;
+  --gold:#f2b632;
+  --light:#f1f5fb;
+  --white:#fff;
+  --green:#198754;
+  --red:#dc3545;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:#222;
+  line-height:1.6;
+}
+header{
+  background:linear-gradient(120deg,#102d60,#1d5bbf);
+  color:white;
+  text-align:center;
+  padding:25px 12px;
+  border-bottom:5px solid var(--gold);
+}
+header h1{margin:0;font-size:27px}
+header p{margin:5px}
+.container{
+  max-width:950px;
+  margin:20px auto;
+  padding:15px;
+}
+.card{
+  background:white;
+  padding:20px;
+  margin-bottom:18px;
+  border-radius:12px;
+  box-shadow:0 3px 12px #00000012;
+}
+h2,h3{color:var(--navy)}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #bbb;
+  border-radius:7px;
+  margin:7px 0 14px;
+  font-size:16px;
+}
+textarea{min-height:85px;resize:vertical}
+button{
+  border:0;
+  border-radius:7px;
+  padding:13px 20px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e8edf6;color:var(--navy)}
+.success{background:var(--green);color:white}
+.danger{background:var(--red);color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.center{text-align:center}
+.hidden{display:none}
+.timer{
+  background:#fff2d4;
+  border:2px solid var(--gold);
+  border-radius:10px;
+  padding:12px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+  color:#8a5600;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.progress{
+  height:9px;
+  background:#ddd;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress div{
+  height:100%;
+  background:var(--green);
+  width:0%;
+}
+.question{
+  border:1px solid #ddd;
+  padding:17px;
+  border-radius:9px;
+  margin:15px 0;
+}
+.question strong{color:var(--navy)}
+.option{
+  display:block;
+  padding:10px;
+  margin:7px 0;
+  background:#f5f7fb;
+  border-radius:6px;
+  cursor:pointer;
+}
+.option input{width:auto;margin-right:8px}
+.diagram{
+  background:white;
+  border:1px solid #ccc;
+  border-radius:8px;
+  padding:12px;
+  margin:12px 0;
+  overflow-x:auto;
+  text-align:center;
+}
+.diagram svg{
+  max-width:100%;
+  height:auto;
+}
+.section-title{
+  background:var(--navy);
+  color:white;
+  padding:12px;
+  border-radius:7px;
+}
+.instructions{
+  background:#eef5ff;
+  padding:12px;
+  border-left:4px solid var(--blue);
+  border-radius:5px;
+}
+.result{
+  font-size:18px;
+  font-weight:bold;
+  color:var(--green);
+}
+footer{
+  background:#102d60;
+  color:white;
+  padding:20px;
+  text-align:center;
+  margin-top:30px;
+}
+@media(max-width:600px){
+  header h1{font-size:22px}
+  .container{padding:9px}
+  .card{padding:14px}
+  button{width:100%;margin:5px 0}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>BRIGHT CAD EXAMINATIONS</h1>
+<p>Creative Arts and Design | JHS 1–3</p>
+<p>Online Objective and Theory Examination</p>
+</header>
+
+<div class="container">
+
+<!-- REGISTRATION -->
+<div class="card" id="registration">
+<h2>Candidate Information</h2>
+
+<label>Full Name</label>
+<input id="studentName" placeholder="Enter your full name">
+
+<label>School Name</label>
+<input id="schoolName" placeholder="Enter your school">
+
+<label>Class</label>
+<select id="studentClass">
+<option value="">Select Class</option>
+<option value="JHS 1">JHS 1</option>
+<option value="JHS 2">JHS 2</option>
+<option value="JHS 3">JHS 3</option>
+</select>
+
+<div class="instructions">
+<strong>Examination Instructions</strong>
+<ul>
+<li>The examination lasts for 1 hour 15 minutes.</li>
+<li>Answer all 30 objective questions.</li>
+<li>Answer all 5 theory questions.</li>
+<li>Study the diagrams carefully.</li>
+<li>The examination will submit automatically when time expires.</li>
+<li>Do not refresh the examination page after starting.</li>
+</ul>
+</div>
+
+<div class="center">
+<button class="primary" onclick="startExam()">START EXAMINATION</button>
+</div>
+</div>
+
+<!-- EXAMINATION -->
+<div id="examArea" class="hidden">
+
+<div class="timer">
+TIME REMAINING: <span id="timer">75:00</span>
+<div class="progress"><div id="progressBar"></div></div>
+</div>
+
+<div class="card">
+<h2 id="candidateHeading"></h2>
+<p id="classHeading"></p>
+<p><strong>Duration:</strong> 1 Hour 15 Minutes</p>
+</div>
+
+<div class="card">
+<h2 class="section-title">SECTION A: OBJECTIVE TEST</h2>
+<p>Answer all questions. Choose the correct option.</p>
+<div id="objectiveQuestions"></div>
+</div>
+
+<div class="card">
+<h2 class="section-title">SECTION B: THEORY</h2>
+<p>Answer all five questions. Read the instructions and subquestions carefully.</p>
+<div id="theoryQuestions"></div>
+</div>
+
+<div class="card center">
+<h3>Submit Your Examination</h3>
+<p>Ensure that you have answered all questions before submitting.</p>
+<button class="success" onclick="submitExam(false)">SUBMIT EXAMINATION</button>
+</div>
+
+</div>
+
+<!-- RESULTS -->
+<div id="resultArea" class="hidden">
+<div class="card center">
+<h2>EXAMINATION RESULT</h2>
+<h3 id="resultName"></h3>
+<p id="resultClass"></p>
+<p id="resultSchool"></p>
+<hr>
+<h2>Objective Score</h2>
+<p class="result" id="objectiveScore"></p>
+<p id="objectivePercentage"></p>
+<h3>Theory Responses</h3>
+<p id="theoryStatus"></p>
+<p>Your theory answers are available for teacher assessment.</p>
+<button class="primary" onclick="window.print()">PRINT RESULT</button>
+</div>
+
+<div class="card">
+<h2>Teacher's Theory Marking Guide</h2>
+<p>Use this guide to assess the candidate's written responses.</p>
+<div id="markingGuide"></div>
+</div>
+</div>
+
+</div>
+
+<footer>
+<p>BRIGHT EDUCATIONAL HUB</p>
+<p>Bright CAD Examinations | JHS 1–3</p>
+<p>Prepared for educational purposes</p>
+</footer>
+
+<script>
+
+let remaining = 75 * 60;
+let timerHandle = null;
+let submitted = false;
+let currentQuestions = [];
+let currentTheory = [];
+let objectiveAnswers = {};
+
+/* OBJECTIVE QUESTION BANK */
+
+const questionBank = [
+
+{
+q:"Which of the following best describes Creative Arts and Design?",
+o:["The study of farming only","The creation and appreciation of artistic works","The study of numbers","The repair of machines"],
+a:1
+},
+{
+q:"Which instrument is commonly used for drawing straight lines?",
+o:["Compass","Ruler","Brush","Palette"],
+a:1
+},
+{
+q:"Which of these is a primary colour?",
+o:["Green","Orange","Red","Purple"],
+a:2
+},
+{
+q:"Which tool is used to draw circles?",
+o:["Compass","Set square","Protractor","Eraser"],
+a:0
+},
+{
+q:"Which of the following is a warm colour?",
+o:["Blue","Green","Red","Violet"],
+a:2
+},
+{
+q:"What is the main purpose of a design?",
+o:["To communicate an idea or solve a problem","To waste materials","To destroy objects","To avoid creativity"],
+a:0
+},
+{
+q:"Which drawing uses three principal axes to represent an object?",
+o:["Isometric drawing","Freehand sketching","Colour drawing","Pattern drawing"],
+a:0
+},
+{
+q:"Which of these is a textile material?",
+o:["Cotton","Glass","Concrete","Stone"],
+a:0
+},
+{
+q:"What is the function of a needle in sewing?",
+o:["To cut wood","To join fabric using thread","To measure length","To sharpen pencils"],
+a:1
+},
+{
+q:"Which tool is used for measuring angles?",
+o:["Ruler","Protractor","Compass","Pencil"],
+a:1
+},
+{
+q:"Which of these is an example of a natural material?",
+o:["Plastic","Nylon","Wood","Acrylic"],
+a:2
+},
+{
+q:"What does perspective drawing help to show?",
+o:["Depth and distance","Only colour","Sound","Texture alone"],
+a:0
+},
+{
+q:"Which drawing technique shows an object with parallel receding lines?",
+o:["Oblique drawing","Portrait drawing","Gesture drawing","Decorative drawing"],
+a:0
+},
+{
+q:"Which of the following is used for cutting fabric?",
+o:["Scissors","Compass","Ruler","Paintbrush"],
+a:0
+},
+{
+q:"What is the purpose of a seam in garment construction?",
+o:["To join pieces of fabric","To colour fabric","To draw circles","To measure temperature"],
+a:0
+},
+{
+q:"Which of these is a safety practice in the workshop?",
+o:["Running around","Leaving tools on the floor","Using tools correctly","Playing with sharp tools"],
+a:2
+},
+{
+q:"Which drawing instrument is used to draw vertical and horizontal lines accurately?",
+o:["T-square","Paintbrush","Needle","Palette"],
+a:0
+},
+{
+q:"What is a pattern in art?",
+o:["A repeated arrangement of elements","A broken tool","A type of machine","A measurement"],
+a:0
+},
+{
+q:"Which of the following is a secondary colour?",
+o:["Red","Blue","Green","Yellow"],
+a:2
+},
+{
+q:"Which item is most suitable for protecting the hands during certain workshop activities?",
+o:["Protective gloves","Necklace","Sandals","Tie"],
+a:0
+},
+{
+q:"What is the purpose of a kitchen measuring cup?",
+o:["To measure ingredients","To cut vegetables","To wash clothes","To sharpen knives"],
+a:0
+},
+{
+q:"Which of these is used in food preservation?",
+o:["Refrigeration","Drawing","Sewing","Painting"],
+a:0
+},
+{
+q:"Which of the following is an example of a household textile?",
+o:["Curtain","Hammer","Screwdriver","Brick"],
+a:0
+},
+{
+q:"What is the meaning of texture in art?",
+o:["The surface quality of an object","The weight of an object","The price of an object","The age of an object"],
+a:0
+},
+{
+q:"Which of these is a good method of caring for drawing instruments?",
+o:["Throwing them away","Keeping them clean and properly stored","Leaving them in water","Using them carelessly"],
+a:1
+},
+{
+q:"In technical drawing, what does a hidden detail line usually represent?",
+o:["An edge not directly visible","A coloured surface","A centre of a circle only","A decorative border"],
+a:0
+},
+{
+q:"Which of these is used to join two pieces of wood?",
+o:["Nails","Cotton","Watercolour","Needle"],
+a:0
+},
+{
+q:"What does the term 'composition' mean in art?",
+o:["Arrangement of visual elements","Cutting paper only","Mixing cement","Measuring temperature"],
+a:0
+},
+{
+q:"Which of the following is important when preparing food?",
+o:["Personal hygiene","Dirty utensils","Unwashed hands","Unsafe storage"],
+a:0
+},
+{
+q:"What is the purpose of a scale in technical drawing?",
+o:["To represent objects proportionally","To decorate paper","To mix colours","To sew clothes"],
+a:0
+}
+];
+
+/* DIAGRAMS */
+
+function diagram(type){
+
+if(type==="isometric"){
+return `<div class="diagram">
+<strong>ISOMETRIC DRAWING</strong>
+<svg viewBox="0 0 300 190" width="300">
+<polygon points="150,20 235,65 150,110 65,65"
+fill="#dce9ff" stroke="#123b7a" stroke-width="2"/>
+<polygon points="65,65 150,110 150,175 65,130"
+fill="#aac5ef" stroke="#123b7a" stroke-width="2"/>
+<polygon points="150,110 235,65 235,130 150,175"
+fill="#7399d2" stroke="#123b7a" stroke-width="2"/>
+</svg>
+<p>A three-dimensional representation of a rectangular block.</p>
+</div>`;
+}
+
+if(type==="oblique"){
+return `<div class="diagram">
+<strong>OBLIQUE DRAWING</strong>
+<svg viewBox="0 0 300 190" width="300">
+<polygon points="55,65 175,65 230,25 110,25"
+fill="#dce9ff" stroke="#123b7a" stroke-width="2"/>
+<polygon points="55,65 175,65 175,145 55,145"
+fill="#aac5ef" stroke="#123b7a" stroke-width="2"/>
+<polygon points="175,65 230,25 230,105 175,145"
+fill="#7399d2" stroke="#123b7a" stroke-width="2"/>
+</svg>
+<p>Notice the front face and receding edges.</p>
+</div>`;
+}
+
+if(type==="perspective"){
+return `<div class="diagram">
+<strong>ONE-POINT PERSPECTIVE</strong>
+<svg viewBox="0 0 300 190" width="300">
+<circle cx="150" cy="45" r="3" fill="red"/>
+<path d="M20 160 L150 45 L280 160 M70 160 L150 85 L230 160"
+fill="none" stroke="#123b7a" stroke-width="2"/>
+<path d="M70 160 L70 90 L150 85 L230 90 L230 160"
+fill="#dce9ff" stroke="#123b7a" stroke-width="2"/>
+<path d="M70 90 L150 45 L230 90" fill="none" stroke="#123b7a" stroke-width="2"/>
+<text x="160" y="38" font-size="10">Vanishing point</text>
+</svg>
+</div>`;
+}
+
+if(type==="sewing"){
+return `<div class="diagram">
+<strong>SEWING TOOLS</strong>
+<svg viewBox="0 0 300 140" width="300">
+<path d="M35 40 Q10 10 50 15 Q80 20 60 60 L45 100"
+fill="none" stroke="#123b7a" stroke-width="5"/>
+<path d="M125 25 L125 110" stroke="#555" stroke-width="3"/>
+<circle cx="125" cy="22" r="5" fill="none" stroke="#555"/>
+<path d="M190 25 L245 25 L235 105 L200 105 Z"
+fill="#f2b632" stroke="#123b7a" stroke-width="2"/>
+<text x="25" y="130" font-size="12">Scissors</text>
+<text x="105" y="130" font-size="12">Needle</text>
+<text x="195" y="130" font-size="12">Thread box</text>
+</svg>
+</div>`;
+}
+
+if(type==="kitchen"){
+return `<div class="diagram">
+<strong>KITCHEN MEASURING EQUIPMENT</strong>
+<svg viewBox="0 0 300 150" width="300">
+<path d="M50 35 L105 35 L98 110 L58 110 Z"
+fill="#dce9ff" stroke="#123b7a" stroke-width="2"/>
+<path d="M58 75 L98 75" stroke="#1d5bbf" stroke-width="3"/>
+<path d="M180 35 L220 35 L220 105 L180 105 Z"
+fill="#f2b632" stroke="#123b7a" stroke-width="2"/>
+<path d="M220 50 Q270 45 245 80 L220 80" fill="none" stroke="#123b7a" stroke-width="3"/>
+<text x="35" y="130" font-size="12">Measuring cup</text>
+<text x="180" y="130" font-size="12">Jug</text>
+</svg>
+</div>`;
+}
+
+return "";
+}
+
+/* BUILD OBJECTIVE QUESTIONS */
+
+function buildObjectives(){
+
+const container=document.getElementById("objectiveQuestions");
+container.innerHTML="";
+
+currentQuestions=questionBank;
+
+currentQuestions.forEach((q,index)=>{
+
+let html=`
+<div class="question">
+<strong>Question ${index+1}.</strong> ${q.q}
+`;
+
+if(index===6) html+=diagram("isometric");
+if(index===11) html+=diagram("perspective");
+if(index===12) html+=diagram("oblique");
+if(index===8 || index===14) html+=diagram("sewing");
+if(index===20 || index===21) html+=diagram("kitchen");
+
+q.o.forEach((option,i)=>{
+html+=`
+<label class="option">
+<input type="radio" name="q${index}" value="${i}">
+${String.fromCharCode(65+i)}. ${option}
+</label>`;
+});
+
+html+="</div>";
+container.innerHTML+=html;
+
+});
+
+}
+
+/* THEORY QUESTIONS */
+
+const theoryBank={
+
+"JHS 1":[
+{
+title:"Question 1: Drawing Instruments",
+parts:[
+"(a) Name four drawing instruments used in Creative Arts and Design. (4 marks)",
+"(b) State one use of each instrument named. (4 marks)",
+"(c) Explain two ways of caring for drawing instruments. (2 marks)"
+]
+},
+{
+title:"Question 2: Colours",
+parts:[
+"(a) Define primary colours. (2 marks)",
+"(b) Name the three primary colours. (3 marks)",
+"(c) State three uses of colours in art and design. (3 marks)",
+"(d) What is a secondary colour? (2 marks)"
+]
+},
+{
+title:"Question 3: Sewing and Textiles",
+diagram:"sewing",
+parts:[
+"(a) Identify the three items shown in the diagram. (3 marks)",
+"(b) State two uses of sewing tools. (2 marks)",
+"(c) Explain how to care for sewing tools. (3 marks)",
+"(d) State two examples of textile materials. (2 marks)"
+]
+},
+{
+title:"Question 4: Household and Food Preparation",
+diagram:"kitchen",
+parts:[
+"(a) Identify the equipment shown. (2 marks)",
+"(b) State three uses of measuring equipment in food preparation. (3 marks)",
+"(c) Explain three personal hygiene practices to observe when preparing food. (3 marks)",
+"(d) State two ways of keeping a kitchen clean. (2 marks)"
+]
+},
+{
+title:"Question 5: Three-Dimensional Drawing",
+diagram:"isometric",
+parts:[
+"(a) Name the type of drawing shown. (2 marks)",
+"(b) Explain what is meant by three-dimensional drawing. (2 marks)",
+"(c) State three features of the drawing. (3 marks)",
+"(d) Mention three objects that can be represented using this drawing method. (3 marks)"
+]
+}
+],
+
+"JHS 2":[
+{
+title:"Question 1: Technical Drawing",
+diagram:"oblique",
+parts:[
+"(a) Identify the type of drawing shown. (2 marks)",
+"(b) State three characteristics of this drawing. (3 marks)",
+"(c) Differentiate between oblique and isometric drawing. (3 marks)",
+"(d) State two uses of technical drawing. (2 marks)"
+]
+},
+{
+title:"Question 2: Home Economics",
+diagram:"kitchen",
+parts:[
+"(a) Identify the equipment illustrated. (2 marks)",
+"(b) Explain three importance of accurate measurement in food preparation. (3 marks)",
+"(c) State three food hygiene practices. (3 marks)",
+"(d) Mention two methods of food preservation. (2 marks)"
+]
+},
+{
+title:"Question 3: Textiles and Garment Construction",
+diagram:"sewing",
+parts:[
+"(a) Identify the tools illustrated. (3 marks)",
+"(b) Explain the meaning of seam. (2 marks)",
+"(c) State three factors to consider when selecting fabric. (3 marks)",
+"(d) Mention two methods of finishing the edges of fabric. (2 marks)"
+]
+},
+{
+title:"Question 4: Colour and Design",
+parts:[
+"(a) Explain the meaning of colour harmony. (2 marks)",
+"(b) State the three secondary colours. (3 marks)",
+"(c) Differentiate between warm and cool colours. (3 marks)",
+"(d) State two principles of design. (2 marks)"
+]
+},
+{
+title:"Question 5: Isometric Drawing",
+diagram:"isometric",
+parts:[
+"(a) Identify the drawing technique. (2 marks)",
+"(b) State three features of isometric drawing. (3 marks)",
+"(c) Explain the importance of accurate measurement in technical drawing. (2 marks)",
+"(d) State three objects that can be represented using isometric drawing. (3 marks)"
+]
+}
+],
+
+"JHS 3":[
+{
+title:"Question 1: Perspective Drawing",
+diagram:"perspective",
+parts:[
+"(a) Identify the drawing technique illustrated. (2 marks)",
+"(b) Explain the meaning of a vanishing point. (2 marks)",
+"(c) State three characteristics of perspective drawing. (3 marks)",
+"(d) Explain three applications of perspective drawing. (3 marks)"
+]
+},
+{
+title:"Question 2: Pre-Technical Skills",
+diagram:"oblique",
+parts:[
+"(a) Identify the drawing shown. (2 marks)",
+"(b) State four workshop safety rules. (4 marks)",
+"(c) Explain two functions of measuring tools in the workshop. (2 marks)",
+"(d) Mention two materials used in making simple products. (2 marks)"
+]
+},
+{
+title:"Question 3: Home Economics",
+diagram:"kitchen",
+parts:[
+"(a) Identify the equipment shown. (2 marks)",
+"(b) Explain three factors that influence food selection. (3 marks)",
+"(c) Discuss three ways of preventing food contamination. (3 marks)",
+"(d) State two benefits of proper food storage. (2 marks)"
+]
+},
+{
+title:"Question 4: Garment Construction",
+diagram:"sewing",
+parts:[
+"(a) Identify three sewing tools shown. (3 marks)",
+"(b) Explain the difference between hand stitching and machine stitching. (2 marks)",
+"(c) State three stages involved in making a simple garment. (3 marks)",
+"(d) Mention two methods of caring for finished garments. (2 marks)"
+]
+},
+{
+title:"Question 5: Technical Drawing",
+diagram:"isometric",
+parts:[
+"(a) Identify the type of drawing. (2 marks)",
+"(b) Explain three differences between isometric and oblique drawing. (3 marks)",
+"(c) State three importance of technical drawing in product development. (3 marks)",
+"(d) Mention two occupations that use technical drawing. (2 marks)"
+]
+}
+]
+
+};
+
+/* DISPLAY THEORY */
+
+function buildTheory(){
+
+const container=document.getElementById("theoryQuestions");
+container.innerHTML="";
+
+currentTheory=theoryBank[document.getElementById("studentClass").value];
+
+currentTheory.forEach((q,index)=>{
+
+let html=`
+<div class="question">
+<h3>${q.title}</h3>
+`;
+
+if(q.diagram) html+=diagram(q.diagram);
+
+q.parts.forEach((part,p)=>{
+
+html+=`
+<p><strong>${part}</strong></p>
+<textarea id="theory${index}_${p}" placeholder="Write your answer here..."></textarea>
+`;
+
+});
+
+html+="</div>";
+container.innerHTML+=html;
+
+});
+
+}
+
+/* START EXAM */
+
+function startExam(){
+
+const name=document.getElementById("studentName").value.trim();
+const school=document.getElementById("schoolName").value.trim();
+const cls=document.getElementById("studentClass").value;
+
+if(!name || !school || !cls){
+alert("Please enter your name, school and class before starting.");
+return;
+}
+
+document.getElementById("registration").classList.add("hidden");
+document.getElementById("examArea").classList.remove("hidden");
+
+document.getElementById("candidateHeading").textContent="Candidate: "+name;
+document.getElementById("classHeading").textContent="Class: "+cls+" | School: "+school;
+
+buildObjectives();
+buildTheory();
+
+remaining=75*60;
+updateTimer();
+
+timerHandle=setInterval(()=>{
+remaining--;
+updateTimer();
+
+if(remaining<=0){
+clearInterval(timerHandle);
+submitExam(true);
+}
+},1000);
+
+window.scrollTo(0,0);
+
+}
+
+/* TIMER */
+
+fu
