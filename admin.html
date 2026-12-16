@@ -84,6 +84,12 @@ button:hover{background:#123b7a}
 }
 .small{font-size:13px;color:#52647c}
 .status{font-weight:bold;margin:12px 0}
+.mark-info{
+  background:#eaf1ff;
+  padding:12px;
+  border-radius:8px;
+  margin:10px 0;
+}
 @media(max-width:600px){
   .container{padding:10px}
   .card{padding:15px}
@@ -155,6 +161,13 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_Hah723rR5fHlI7ht7IAwZQ_kD0WVtk6";
 
+const ADMIN_UID =
+"d1375afe-11a0-48bf-a97f-38ae314c2d56";
+
+const OBJECTIVE_TOTAL = 30;
+const THEORY_TOTAL = 70;
+const EXAM_TOTAL = 100;
+
 const db = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
@@ -180,8 +193,9 @@ document.getElementById("loginMessage").textContent=
 return;
 }
 
-if(data.user.id!=="d1375afe-11a0-48bf-a97f-38ae314c2d56"){
+if(data.user.id!==ADMIN_UID){
 await db.auth.signOut();
+
 document.getElementById("loginMessage").textContent=
 "This account is not authorised.";
 return;
@@ -207,7 +221,7 @@ const {data}=await db.auth.getSession();
 
 if(data.session){
 
-if(data.session.user.id==="d1375afe-11a0-48bf-a97f-38ae314c2d56"){
+if(data.session.user.id===ADMIN_UID){
 showDashboard(data.session.user);
 }else{
 await db.auth.signOut();
@@ -243,10 +257,13 @@ return;
 records=data||[];
 
 document.getElementById("totalStudents").textContent=records.length;
+
 document.getElementById("jhs1").textContent=
 records.filter(r=>r.class==="JHS 1").length;
+
 document.getElementById("jhs2").textContent=
 records.filter(r=>r.class==="JHS 2").length;
+
 document.getElementById("jhs3").textContent=
 records.filter(r=>r.class==="JHS 3").length;
 
@@ -290,7 +307,7 @@ const percentage=r.objective_total
 ?Math.round(r.objective_score/r.objective_total*100)
 :0;
 
-const theory= r.theory_answers || {};
+const theory=r.theory_answers||{};
 
 return `
 <div class="student">
@@ -299,9 +316,11 @@ return `
 
 <p><b>School:</b> ${safe(r.school)}</p>
 <p><b>Class:</b> ${safe(r.class)}</p>
+
 <p><b>Objective Score:</b>
 ${safe(r.objective_score)} / ${safe(r.objective_total)}
-(${percentage}%)</p>
+(${percentage}%)
+</p>
 
 <p><b>Submitted:</b>
 ${safe(r.submitted_at ? new Date(r.submitted_at).toLocaleString() : "Not available")}
@@ -315,24 +334,33 @@ safe(JSON.stringify(theory,null,2))
 
 <h4>Teacher Assessment</h4>
 
-<label>Theory score</label>
-<input type="number" min="0" step="1"
+<div class="mark-info">
+<b>Marking Structure</b>
+<p>Objective: 30 marks</p>
+<p>Theory: 70 marks</p>
+<p>Total: 100 marks</p>
+</div>
+
+<label>Theory score (out of 70)</label>
+
+<input type="number"
+min="0"
+max="70"
+step="1"
 id="theory_${r.id}"
 value="${r.theory_score??""}"
 placeholder="Enter theory marks">
 
-<label>Total available theory marks</label>
-<input type="number" min="1" step="1"
-id="theorytotal_${r.id}"
-value="${r.theory_total??""}"
-placeholder="Enter total theory marks">
+<p class="small">Theory total is fixed at 70 marks.</p>
 
 <label>Teacher feedback</label>
+
 <textarea id="feedback_${r.id}"
 placeholder="Enter teacher feedback">${safe(r.teacher_feedback||"")}</textarea>
 
 <p><b>Current Final Score:</b>
-${r.final_score==null?"Not marked":safe(r.final_score)}</p>
+${r.final_score==null?"Not marked":safe(r.final_score)+" / 100"}
+</p>
 
 <button onclick="saveMarks(${r.id})">SAVE MARKS</button>
 
@@ -345,10 +373,10 @@ ${r.final_score==null?"Not marked":safe(r.final_score)}</p>
 async function saveMarks(id){
 
 const theoryScoreInput=document.getElementById("theory_"+id);
-const theoryTotalInput=document.getElementById("theorytotal_"+id);
 
 const theoryScore=Number(theoryScoreInput.value);
-const theoryTotal=Number(theoryTotalInput.value);
+
+const theoryTotal=THEORY_TOTAL;
 
 const feedback=document.getElementById("feedback_"+id).value.trim();
 
@@ -356,18 +384,37 @@ const record=records.find(r=>r.id===id);
 
 if(!record)return;
 
-if(theoryScoreInput.value===""||theoryTotalInput.value===""){
-alert("Enter both theory score and total marks.");
+if(theoryScoreInput.value===""){
+alert("Enter the student's theory score.");
 return;
 }
 
-if(!Number.isInteger(theoryScore)||!Number.isInteger(theoryTotal)||
-theoryScore<0||theoryTotal<=0||theoryScore>theoryTotal){
-alert("Please enter valid theory marks.");
+if(!Number.isInteger(theoryScore)||
+theoryScore<0||
+theoryScore>THEORY_TOTAL){
+
+alert("Theory marks must be between 0 and 70.");
 return;
 }
 
-const finalScore=Number(record.objective_score)+theoryScore;
+const objectiveScore=Number(record.objective_score);
+const objectiveTotal=Number(record.objective_total);
+
+if(!Number.isInteger(objectiveScore)||
+objectiveScore<0||
+objectiveScore>OBJECTIVE_TOTAL||
+objectiveTotal!==OBJECTIVE_TOTAL){
+
+alert("The objective result must be valid and out of 30.");
+return;
+}
+
+const finalScore=objectiveScore+theoryScore;
+
+if(finalScore>EXAM_TOTAL){
+alert("Final score cannot exceed 100.");
+return;
+}
 
 const {error}=await db
 .from("cad_submissions")
@@ -446,5 +493,4 @@ checkSession();
 </script>
 
 </body>
-  </html>
-  
+</html>
