@@ -808,7 +808,8 @@ document.getElementById("progressBar").style.width=percent+"%";
 
 }
 
-function submitExam(auto){
+
+async function submitExam(auto){
 
 if(submitted)return;
 
@@ -837,9 +838,62 @@ score++;
 
 });
 
-const name=document.getElementById("studentName").value;
-const school=document.getElementById("schoolName").value;
+const name=document.getElementById("studentName").value.trim();
+const school=document.getElementById("schoolName").value.trim();
 const cls=document.getElementById("studentClass").value;
+
+const theoryAnswers={};
+
+currentTheory.forEach((q,index)=>{
+theoryAnswers[q.title]={};
+
+q.parts.forEach((part,p)=>{
+const field=document.getElementById(`theory${index}_${p}`);
+
+theoryAnswers[q.title][part]=field ? field.value.trim() : "";
+});
+});
+
+// SAVE THE EXAMINATION TO SUPABASE
+
+let saveMessage="";
+
+try{
+
+const response=await fetch(
+SUPABASE_URL+"/rest/v1/cad_submissions",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+SUPABASE_KEY,
+"Prefer":"return=minimal"
+},
+body:JSON.stringify({
+student_name:name,
+school:school,
+class:cls,
+objective_score:score,
+objective_total:currentQuestions.length,
+theory_answers:theoryAnswers
+})
+}
+);
+
+if(!response.ok){
+const errorText=await response.text();
+throw new Error(errorText);
+}
+
+saveMessage="Your examination has been successfully saved.";
+
+}catch(error){
+
+console.error("Supabase saving error:",error);
+
+saveMessage="Warning: Your result could not be saved online. Please inform your teacher.";
+}
 
 document.getElementById("examArea").classList.add("hidden");
 document.getElementById("resultArea").classList.remove("hidden");
@@ -857,7 +911,8 @@ Math.round(score/currentQuestions.length*100)+"%";
 
 document.getElementById("theoryStatus").textContent=
 "Objective questions answered: "+answered+
-" of 30. Theory answers submitted for teacher assessment.";
+" of 30. Theory answers submitted for teacher assessment. "+
+saveMessage;
 
 let guide="";
 
@@ -877,7 +932,8 @@ if(auto){
 alert("Time is up! Your examination has been submitted.");
 }
 
-    }
+}
+
 
 </script>
 </body>
