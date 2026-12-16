@@ -790,4 +790,89 @@ window.scrollTo(0,0);
 
 /* TIMER */
 
-fu
+
+function updateTimer(){
+
+let minutes=Math.floor(remaining/60);
+let seconds=remaining%60;
+
+document.getElementById("timer").textContent =
+String(minutes).padStart(2,"0")+":"+
+String(seconds).padStart(2,"0");
+
+let percent=((4500-remaining)/4500)*100;
+document.getElementById("progressBar").style.width=percent+"%";
+
+}
+
+function submitExam(auto){
+
+if(submitted)return;
+
+if(!auto && !confirm("Are you sure you want to submit?")){
+return;
+}
+
+submitted=true;
+clearInterval(timerHandle);
+
+let score=0;
+let answered=0;
+
+currentQuestions.forEach((q,index)=>{
+
+const selected=document.querySelector(
+`input[name="q${index}"]:checked`
+);
+
+if(selected){
+answered++;
+if(Number(selected.value)===q.a){
+score++;
+}
+}
+
+});
+
+const name=document.getElementById("studentName").value;
+const school=document.getElementById("schoolName").value;
+const cls=document.getElementById("studentClass").value;
+
+document.getElementById("examArea").classList.add("hidden");
+document.getElementById("resultArea").classList.remove("hidden");
+
+document.getElementById("resultName").textContent=name;
+document.getElementById("resultClass").textContent=cls;
+document.getElementById("resultSchool").textContent=school;
+
+document.getElementById("objectiveScore").textContent=
+score+" / "+currentQuestions.length;
+
+document.getElementById("objectivePercentage").textContent=
+"Objective Percentage: "+
+Math.round(score/currentQuestions.length*100)+"%";
+
+document.getElementById("theoryStatus").textContent=
+"Objective questions answered: "+answered+
+" of 30. Theory answers submitted for teacher assessment.";
+
+let guide="";
+
+currentTheory.forEach((q,index)=>{
+guide+=`<div class="question"><strong>${q.title}</strong><ul>`;
+q.parts.forEach(part=>{
+guide+=`<li>${part}</li>`;
+});
+guide+="</ul></div>";
+});
+
+document.getElementById("markingGuide").innerHTML=guide;
+
+window.scrollTo(0,0);
+
+if(auto){
+alert("Time is up! Your examination has been submitted.");
+}
+
+  }
+  
