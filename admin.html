@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bright Educational Hub | CAD Admin Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f5fb;
+  color:#172b4d;
+}
+header{
+  background:#123b7a;
+  color:white;
+  padding:22px 15px;
+  text-align:center;
+}
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0}
+.container{
+  max-width:1150px;
+  margin:25px auto;
+  padding:15px;
+}
+.card{
+  background:white;
+  padding:22px;
+  border-radius:12px;
+  margin-bottom:20px;
+  box-shadow:0 3px 12px #00000010;
+}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:1px solid #ccd5e2;
+  border-radius:7px;
+  font-size:15px;
+}
+button{
+  padding:12px 17px;
+  background:#174ea6;
+  color:white;
+  border:0;
+  border-radius:7px;
+  cursor:pointer;
+  margin:5px 3px;
+}
+button:hover{background:#123b7a}
+.logout{background:#b42318}
+.hidden{display:none}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
+.stat{
+  background:#eaf1ff;
+  padding:18px;
+  border-radius:10px;
+}
+.stat strong{font-size:25px;display:block;margin-top:8px}
+.student{
+  border:1px solid #dbe3ef;
+  border-radius:10px;
+  padding:16px;
+  margin:15px 0;
+  background:#fff;
+}
+.student h3{color:#174ea6;margin-top:0}
+.answers{
+  background:#f5f7fb;
+  padding:12px;
+  border-radius:8px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.small{font-size:13px;color:#52647c}
+.status{font-weight:bold;margin:12px 0}
+@media(max-width:600px){
+  .container{padding:10px}
+  .card{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>BRIGHT EDUCATIONAL HUB</h1>
+<p>CAD EXAMINATION ADMIN RESULTS DASHBOARD</p>
+</header>
+
+<div class="container">
+
+<section id="loginSection" class="card">
+<h2>Administrator Login</h2>
+<p>Sign in with your registered administrator email and password.</p>
+
+<input id="email" type="email" placeholder="Administrator email">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">LOGIN</button>
+<p id="loginMessage" class="status"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Administrator Dashboard</h2>
+<p id="adminEmail" class="small"></p>
+<button onclick="loadResults()">REFRESH RESULTS</button>
+<button onclick="exportCSV()">EXPORT TO EXCEL (CSV)</button>
+<button class="logout" onclick="logout()">LOG OUT</button>
+<p id="message" class="status"></p>
+</div>
+
+<div class="card">
+<h3>Examination Summary</h3>
+<div class="stats">
+<div class="stat">Total Students<strong id="totalStudents">0</strong></div>
+<div class="stat">JHS 1<strong id="jhs1">0</strong></div>
+<div class="stat">JHS 2<strong id="jhs2">0</strong></div>
+<div class="stat">JHS 3<strong id="jhs3">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Student Examination Records</h3>
+
+<select id="classFilter" onchange="displayResults()">
+<option value="">All Classes</option>
+<option value="JHS 1">JHS 1</option>
+<option value="JHS 2">JHS 2</option>
+<option value="JHS 3">JHS 3</option>
+</select>
+
+<div id="results"></div>
+</div>
+
+</section>
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://cruvfmuegxqymvfqladt.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_Hah723rR5fHlI7ht7IAwZQ_kD0WVtk6";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let records = [];
+
+async function login(){
+
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+document.getElementById("loginMessage").textContent="Signing in...";
+
+const {data,error}=await db.auth.signInWithPassword({
+email,
+password
+});
+
+if(error){
+document.getElementById("loginMessage").textContent=
+"Login failed: "+error.message;
+return;
+}
+
+if(data.user.id!=="c111d011-fddb-42c6-aa84-67d4472d2e4e"){
+await db.auth.signOut();
+document.getElementById("loginMessage").textContent=
+"This account is not authorised.";
+return;
+}
+
+showDashboard(data.user);
+}
+
+function showDashboard(user){
+
+document.getElementById("loginSection").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+
+document.getElementById("adminEmail").textContent=
+"Signed in as: "+user.email;
+
+loadResults();
+}
+
+async function checkSession(){
+
+const {data}=await db.auth.getSession();
+
+if(data.session){
+
+if(data.session.user.id==="c111d011-fddb-42c6-aa84-67d4472d2e4e"){
+showDashboard(data.session.user);
+}else{
+await db.auth.signOut();
+}
+}
+}
+
+async function logout(){
+
+await db.auth.signOut();
+
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("loginSection").classList.remove("hidden");
+
+document.getElementById("password").value="";
+}
+
+async function loadResults(){
+
+document.getElementById("message").textContent="Loading student records...";
+
+const {data,error}=await db
+.from("cad_submissions")
+.select("*")
+.order("submitted_at",{ascending:false});
+
+if(error){
+document.getElementById("message").textContent=
+"Unable to load records: "+error.message;
+return;
+}
+
+records=data||[];
+
+document.getElementById("totalStudents").textContent=records.length;
+document.getElementById("jhs1").textContent=
+records.filter(r=>r.class==="JHS 1").length;
+document.getElementById("jhs2").textContent=
+records.filter(r=>r.class==="JHS 2").length;
+document.getElementById("jhs3").textContent=
+records.filter(r=>r.class==="JHS 3").length;
+
+document.getElementById("message").textContent=
+"Records loaded successfully.";
+
+displayResults();
+}
+
+function safe(value){
+
+return String(value??"").replace(/[&<>"']/g,function(c){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c];
+});
+}
+
+function displayResults(){
+
+const selected=document.getElementById("classFilter").value;
+
+const filtered=records.filter(r=>
+!selected||r.class===selected
+);
+
+const container=document.getElementById("results");
+
+if(filtered.length===0){
+container.innerHTML="<p>No student records found.</p>";
+return;
+}
+
+container.innerHTML=filtered.map((r)=>{
+
+const percentage=r.objective_total
+?Math.round(r.objective_score/r.objective_total*100)
+:0;
+
+const theory= r.theory_answers || {};
+
+return `
+<div class="student">
+
+<h3>${safe(r.student_name)}</h3>
+
+<p><b>School:</b> ${safe(r.school)}</p>
+<p><b>Class:</b> ${safe(r.class)}</p>
+<p><b>Objective Score:</b>
+${safe(r.objective_score)} / ${safe(r.objective_total)}
+(${percentage}%)</p>
+
+<p><b>Submitted:</b>
+${safe(r.submitted_at ? new Date(r.submitted_at).toLocaleString() : "Not available")}
+</p>
+
+<h4>Theory Answers</h4>
+
+<div class="answers">${
+safe(JSON.stringify(theory,null,2))
+}</div>
+
+<h4>Teacher Assessment</h4>
+
+<label>Theory score</label>
+<input type="number" min="0" step="1"
+id="theory_${r.id}"
+value="${r.theory_score??""}"
+placeholder="Enter theory marks">
+
+<label>Total available theory marks</label>
+<input type="number" min="1" step="1"
+id="theorytotal_${r.id}"
+value="${r.theory_total??""}"
+placeholder="Enter total theory marks">
+
+<label>Teacher feedback</label>
+<textarea id="feedback_${r.id}"
+placeholder="Enter teacher feedback">${safe(r.teacher_feedback||"")}</textarea>
+
+<p><b>Current Final Score:</b>
+${r.final_score==null?"Not marked":safe(r.final_score)}</p>
+
+<button onclick="saveMarks(${r.id})">SAVE MARKS</button>
+
+</div>
+`;
+
+}).join("");
+}
+
+async function saveMarks(id){
+
+const theoryScoreInput=document.getElementById("theory_"+id);
+const theoryTotalInput=document.getElementById("theorytotal_"+id);
+
+const theoryScore=Number(theoryScoreInput.value);
+const theoryTotal=Number(theoryTotalInput.value);
+
+const feedback=document.getElementById("feedback_"+id).value.trim();
+
+const record=records.find(r=>r.id===id);
+
+if(!record)return;
+
+if(theoryScoreInput.value===""||theoryTotalInput.value===""){
+alert("Enter both theory score and total marks.");
+return;
+}
+
+if(!Number.isInteger(theoryScore)||!Number.isInteger(theoryTotal)||
+theoryScore<0||theoryTotal<=0||theoryScore>theoryTotal){
+alert("Please enter valid theory marks.");
+return;
+}
+
+const finalScore=Number(record.objective_score)+theoryScore;
+
+const {error}=await db
+.from("cad_submissions")
+.update({
+theory_score:theoryScore,
+theory_total:theoryTotal,
+final_score:finalScore,
+teacher_feedback:feedback,
+marked_at:new Date().toISOString()
+})
+.eq("id",id);
+
+if(error){
+alert("Could not save marks: "+error.message);
+return;
+}
+
+alert("Theory marks and final score saved successfully.");
+
+await loadResults();
+}
+
+function exportCSV(){
+
+if(records.length===0){
+alert("There are no records to export.");
+return;
+}
+
+const columns=[
+"student_name",
+"school",
+"class",
+"objective_score",
+"objective_total",
+"theory_score",
+"theory_total",
+"final_score",
+"teacher_feedback",
+"submitted_at",
+"marked_at"
+];
+
+function csvValue(value){
+
+let text=String(value??"");
+
+if(/^[=+\-@\t\r]/.test(text)){
+text="'"+text;
+}
+
+return '"'+text.replace(/"/g,'""')+'"';
+}
+
+const rows=[
+columns.join(","),
+...records.map(r=>columns.map(c=>csvValue(r[c])).join(","))
+];
+
+const blob=new Blob(
+["\uFEFF"+rows.join("\n")],
+{type:"text/csv;charset=utf-8;"}
+);
+
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+
+link.href=url;
+link.download="Bright_CAD_Student_Results.csv";
+link.click();
+
+URL.revokeObjectURL(url);
+}
+
+checkSession();
+</script>
+
+</body>
+  </html>
+  
